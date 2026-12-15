@@ -14,7 +14,6 @@ func main() {
 	)
 
 	fmt.Println(number.StrNumToInt(numberStr1532))
-
 	fmt.Println(strconv.Atoi(numberStr1532))
 
 }
