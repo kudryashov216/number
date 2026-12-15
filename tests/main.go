@@ -10,7 +10,7 @@ import (
 func main() {
 
 	var (
-		numberStr1532 = "-12061812"
+		numberStr1532 = "12061812"
 	)
 
 	fmt.Println(number.StrNumToInt(numberStr1532))

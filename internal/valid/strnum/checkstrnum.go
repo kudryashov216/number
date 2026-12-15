@@ -3,7 +3,7 @@ package strnum
 import "strings"
 
 const (
-	whitelist = "-0123456789"
+	whitelist = "-+0123456789"
 )
 
 func CheckStrNum(num string) bool {

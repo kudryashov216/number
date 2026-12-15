@@ -13,6 +13,7 @@ import (
 const (
 	decimal = 10
 	minus   = "-"
+	plus    = "+"
 )
 
 func StrNumToInt(num string) (int, error) {
@@ -20,11 +21,11 @@ func StrNumToInt(num string) (int, error) {
 	var (
 		adder      int
 		isNegative bool
+		isPositive bool
 	)
 
-	if isNegativeNumber(num) {
-		isNegative = true
-	}
+	isPositive = isPositiveNumber(num)
+	isNegative = isNegativeNumber(num)
 
 	if !valid.ValidValue(num, flags.StrNum) {
 		errorText := fmt.Sprintf("number.StrNumToInt: pasring \"%s\": invalid syntax", num)
@@ -37,7 +38,7 @@ func StrNumToInt(num string) (int, error) {
 
 	for i, byte_ := range arrayBytes {
 
-		if isNegative && i == 0 {
+		if isNegative || isPositive && i == 0 {
 			continue
 		}
 
@@ -69,5 +70,13 @@ func isNegativeNumber(num string) bool {
 	firstChar := []byte(num)
 
 	return strings.ContainsAny(minus, string(firstChar[0]))
+
+}
+
+func isPositiveNumber(num string) bool {
+
+	firstChar := []byte(num)
+
+	return strings.ContainsAny(plus, string(firstChar[0]))
 
 }
