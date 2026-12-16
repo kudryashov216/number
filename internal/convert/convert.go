@@ -4,28 +4,27 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"strings"
 
+	"github.com/kudryashov216/number/internal/constants"
 	"github.com/kudryashov216/number/internal/flags"
 	"github.com/kudryashov216/number/internal/valid"
+	"github.com/kudryashov216/number/internal/valid/strnum"
 )
 
 const (
 	decimal = 10
-	minus   = "-"
-	plus    = "+"
 )
 
 func StrNumToInt(num string) (int, error) {
 
 	var (
-		adder      int
+		adder      int64
 		isNegative bool
 		isPositive bool
 	)
 
-	isPositive = isPositiveNumber(num)
-	isNegative = isNegativeNumber(num)
+	isPositive = strnum.IsPositiveNumber(num)
+	isNegative = strnum.IsNegativeNumber(num)
 
 	if !valid.ValidValue(num, flags.StrNum) {
 		errorText := fmt.Sprintf("number.StrNumToInt: pasring \"%s\": invalid syntax", num)
@@ -38,16 +37,16 @@ func StrNumToInt(num string) (int, error) {
 
 	for i, byte_ := range arrayBytes {
 
-		if isNegative || isPositive && i == 0 {
+		if (isNegative || isPositive) && i == 0 {
 			continue
 		}
 
 		byte_ <<= 4
 		byte_ >>= 4
 
-		result := int(byte_)
+		result := int64(byte_)
 
-		adder = adder + (result * int(math.Pow(float64(decimal), float64(lenNumStr-(i+1)))))
+		adder = adder + (result * int64(math.Pow(decimal, float64(lenNumStr-(i+1)))))
 
 	}
 
@@ -55,28 +54,24 @@ func StrNumToInt(num string) (int, error) {
 		adder *= -1
 	}
 
-	return adder, nil
+	if int(adder) > 1<<(constants.IntSize-1)-1 || int(adder) < -1<<(constants.IntSize-1) {
+		return 0, fmt.Errorf("number.StrNumToInt: %q overflows int", num)
+	}
+
+	return int(adder), nil
 
 }
 
 func IntToStrNum(num int) string {
 
+	result := num
+
+	for result > 0 {
+		result = num % decimal
+		num = num / decimal
+		fmt.Println(result)
+	}
+
 	return ""
-
-}
-
-func isNegativeNumber(num string) bool {
-
-	firstChar := []byte(num)
-
-	return strings.ContainsAny(minus, string(firstChar[0]))
-
-}
-
-func isPositiveNumber(num string) bool {
-
-	firstChar := []byte(num)
-
-	return strings.ContainsAny(plus, string(firstChar[0]))
 
 }
